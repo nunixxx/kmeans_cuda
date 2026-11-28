@@ -3,7 +3,7 @@ NVCC ?= nvcc
 CFLAGS ?= -O2 -std=c11
 NVCCFLAGS ?= -O2 -std=c++14
 LDLIBS ?= -lm
-ARGS ?=
+ARGS ?= 2000000 8 16 100 42
 
 ifeq ($(OS),Windows_NT)
 EXE_EXT := .exe

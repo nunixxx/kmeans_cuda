@@ -2,6 +2,7 @@
 setlocal EnableDelayedExpansion
 
 set "bench=0"
+set "default_args=2000000 8 16 100 42"
 set "run_args="
 
 for %%A in (%*) do (
@@ -11,6 +12,8 @@ for %%A in (%*) do (
     set "run_args=!run_args! %%~A"
   )
 )
+
+if "!run_args!"=="" set "run_args=!default_args!"
 
 where gcc >NUL 2>NUL
 if errorlevel 1 (

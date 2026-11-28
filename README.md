@@ -36,6 +36,7 @@ O dataset e os centroides iniciais são gerados pelas mesmas funções nas duas 
   `programa [n_points] [n_dims] [k] [max_iter] [seed]`
 
   Valores padrão do código: `200000 4 8 100 42`.
+  `make run`, `executar.sh` e `executar.bat` usam `2000000 8 16 100 42` quando nenhum argumento é informado. Para outros valores: `make run ARGS="100000 8 16 100 42"`.
 
 * **Saídas geradas após a execução:** impressas na saída padrão: parâmetros, número de iterações, SSE, tempo total, tempo das três fases e os centroides finais.
 * **Saídas geradas por `make bench` / `--bench`:** `results/sequential/T1.txt` a `T5.txt` e, quando CUDA está disponível, `results/cuda/T1.txt` a `T5.txt`. Os arquivos são sobrescritos com a saída padrão dos programas em UTF-8.

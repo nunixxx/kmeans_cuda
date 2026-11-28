@@ -2,6 +2,7 @@
 set -e
 
 bench=0
+default_args=(2000000 8 16 100 42)
 run_args=()
 
 for arg in "$@"; do
@@ -11,6 +12,10 @@ for arg in "$@"; do
     run_args+=("$arg")
   fi
 done
+
+if [ ${#run_args[@]} -eq 0 ]; then
+  run_args=("${default_args[@]}")
+fi
 
 if ! command -v gcc >/dev/null 2>&1; then
   echo "gcc nao encontrado no PATH."
