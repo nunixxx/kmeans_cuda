@@ -56,6 +56,7 @@ Os cenários de benchmark usam `d=8`, `k=16`, `max_iter=100`, `seed=42` e os seg
 ## Requisitos e ambiente de execução
 
 - Sistema operacional: Windows 10/11 ou Linux.
+- Google Colab: runtime GPU com NVIDIA compute capability 6.0 ou superior (T4, A100 ou L4).
 - Compilador C: GCC com suporte a C11 (Recomenda-se MSYS2/MinGW no Windows).
 - GNU Make.
 - CUDA Toolkit: 13.5.
@@ -143,6 +144,85 @@ executar.bat --bench
 ```
 
 Também é possível usar `make run` e `make bench` em um terminal MSYS2. O Makefile e os scripts localizam automaticamente o `cl.exe` x64 do Visual Studio/BuildTools quando ele não está no `PATH`; como alternativa, abra um `x64 Native Tools Command Prompt`. O arquivo BAT compila e executa a versão sequencial; se `nvcc` estiver disponível, também compila e executa a versão CUDA. Sem CUDA, a versão sequencial continua sendo executada.
+
+### Google Colab
+
+No Colab, ative a GPU em `Runtime → Alterar tipo de runtime → GPU`. As GPUs T4, A100 e L4 atendem ao requisito de compute capability 6.0 ou superior.
+
+Envie o projeto como arquivo ZIP:
+
+```python
+from google.colab import files
+files.upload()
+```
+
+```python
+!mkdir -p /content/project
+!unzip -q "/content/Trabalho 2.zip" -d /content/project
+%cd "/content/project/Trabalho 2"
+```
+
+Se o ZIP tiver outro nome, ajuste o caminho. Como alternativa, use o Google Drive:
+
+```python
+from google.colab import drive
+drive.mount('/content/drive')
+```
+
+```python
+%cd "/content/drive/MyDrive/Trabalho 2"
+```
+
+Verifique o ambiente:
+
+```python
+!nvidia-smi --query-gpu=name,compute_cap,driver_version --format=csv
+!gcc --version | head -n 1
+!make --version | head -n 1
+```
+
+Se `nvcc` não estiver no `PATH`, mas estiver instalado em `/usr/local/cuda/bin`:
+
+```python
+import os, shutil
+if shutil.which("nvcc") is None and os.path.exists("/usr/local/cuda/bin/nvcc"):
+    os.environ["PATH"] = "/usr/local/cuda/bin:" + os.environ["PATH"]
+```
+
+```python
+!nvcc --version
+```
+
+Compile e faça um teste rápido:
+
+```python
+!make clean
+!make all
+!make run ARGS="10000 4 4 5 42"
+```
+
+Para o teste padrão (`2000000 8 16 100 42`):
+
+```python
+!make run
+```
+
+Para gerar T1–T5:
+
+```python
+!make bench
+```
+
+Os resultados ficam em `results/sequential` e `results/cuda`. Como o armazenamento do Colab é efêmero, baixe os arquivos ou copie-os para o Drive:
+
+```python
+from google.colab import files
+import glob
+for path in sorted(glob.glob("results/*/T*.txt")):
+    files.download(path)
+```
+
+Nota: em Linux o Makefile não usa a detecção de `cl.exe` do Windows. Se `nvcc` não estiver disponível, a versão sequencial continua sendo executada; se a GPU tiver compute capability menor que 6.0, a versão CUDA falha. A versão do CUDA Toolkit no Colab pode ser diferente da 13.5, mas o código usa apenas APIs CUDA estáveis.
 
 ---
 
